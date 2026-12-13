@@ -34,6 +34,7 @@
   }
   #content[data-flow] {
     --lead-in: 90ms;
+    --interval: 120ms;
   }
   .reader:has(.lead) #content {
     --lead-in: 180ms;
@@ -84,9 +85,9 @@
       870ms,
       var(--start, 0ms) + var(--lead-in, 0ms) + var(--beat, 0) * var(--interval, 90ms)
     );
-    animation: lift-ink 960ms ease var(--delay) backwards;
+    animation: lift-ink 1120ms ease var(--delay) backwards;
     @media (max-width: 40rem) {
-      animation-duration: 790ms;
+      animation-duration: 920ms;
       animation-delay: calc(var(--delay) * 0.8);
     }
   }
@@ -107,9 +108,9 @@
     translate: 0 var(--lift);
   }
   [data-reveal='reading']:not(:focus-within, :target) {
-    animation: lift-ink 650ms cubic-bezier(0.22, 0.53, 0.28, 1) var(--pause, 0ms) backwards;
+    animation: lift-ink 980ms cubic-bezier(0.25, 0.45, 0.3, 1) var(--pause, 0ms) backwards;
     @media (max-width: 40rem) {
-      animation-duration: 510ms;
+      animation-duration: 820ms;
     }
   }
   /* Keep anchors and the bottom scroll limit fixed while ink fades in. */

@@ -37,11 +37,17 @@ export function watchReading() {
       events.abort()
     }
   }
+  // Keep the rhythm across separate scroll frames, but never queue a long wait.
+  const gap = 120
+  const maxPause = 360
+  let nextStart = 0
   const observer = new IntersectionObserver(
     (entries) => {
       const arriving = entries.filter((entry) => entry.isIntersecting)
-      const interval = Math.min(65, 180 / Math.max(1, arriving.length - 1))
-      for (const [index, entry] of arriving.entries()) {
+      const now = performance.now()
+      let pause = Math.min(maxPause, Math.max(0, nextStart - now))
+      const interval = Math.min(gap, (maxPause - pause) / Math.max(1, arriving.length - 1))
+      for (const entry of arriving) {
         const el = entry.target as HTMLElement
         if (el.dataset.reveal !== 'waiting') continue
         observer.unobserve(el)
@@ -53,8 +59,10 @@ export function watchReading() {
           settle(el)
           continue
         }
-        el.style.setProperty('--pause', Math.round(index * interval) + 'ms')
+        el.style.setProperty('--pause', Math.round(pause) + 'ms')
         el.dataset.reveal = 'reading'
+        nextStart = now + pause + gap
+        pause += interval
       }
     },
     { rootMargin: '0px 0px -12px 0px' }
