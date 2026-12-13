@@ -1,174 +1,127 @@
 ---
-import { Image } from 'astro:assets'
-
-import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
-import { Button, Icon, Label } from 'astro-pure/user'
-import PostPreview from '@/components/PostPreview.astro'
-import PageLayout from '@/layouts/BaseLayout.astro'
-import Section from '@/components/home/Section.astro'
-import config from '@/site-config'
 import { withBase } from '@/lib/paths'
 
-const posts = sortMDByDate(await getBlogCollection()).slice(0, 6)
-const imagePath = config.logo.src
-const images = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/*.{jpeg,jpg,png,gif,avif,webp}'
-)
-if (!images[imagePath]) throw new Error(`找不到头像资源：${imagePath}`)
+import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import Contact from '@/components/Contact.astro'
+import DocsContents from '@/components/DocsContents.astro'
+import PostPreview from '@/components/PostPreview.astro'
+import SectionMark from '@/components/SectionMark.astro'
+import config from '@/site-config'
+
+const posts = sortMDByDate(await getBlogCollection()).slice(0, 5)
 ---
 
-<PageLayout meta={{ title: '首页' }} highlightColor='#b98a64'>
-  <main class='flex w-full flex-col items-center'>
-    <section class='animate hero-card mb-12 flex w-full flex-col items-center gap-y-7' id='content-header'>
-      <Image
-        src={images[imagePath]()}
-        alt={config.logo.alt || 'Zane'}
-        class='avatar h-28 w-28 rounded-full object-cover p-1'
-        loading='eager'
+<PageLayout meta={{ title: '首页' }}>
+  <main>
+    <section class='intro'>
+      <h1>
+        你好，我是 <em
+          >{config.author}<svg viewBox='0 0 120 11' preserveAspectRatio='none' aria-hidden='true'>
+            <path fill='var(--pop)' d='M1 8Q40 -2 99 2Q118 3 119 5Q65 3 6 11Q0 11 1 8Z'></path>
+          </svg></em>
+      </h1>
+      <p>写学习笔记，也记生活里的小事。</p>
+      <Contact />
+      <img
+        class='ink-cat'
+        src={withBase('/images/reading-cat.webp')}
+        width='900'
+        height='450'
         fetchpriority='high'
+        alt='黑猫枕着打开的书打盹'
       />
-
-      <div class='flex flex-col items-center gap-y-3 text-center'>
-        <p class='eyebrow'>PERSONAL NOTES · SINCE 2026</p>
-        <h1 class='text-4xl font-medium sm:text-5xl'>{config.author}</h1>
-        <p class='max-w-2xl text-lg leading-relaxed text-muted-foreground'>
-          记录学习、思考与生活，也分享那些值得慢慢读、长期保存的内容。
-        </p>
-        <div class='mt-1 flex flex-wrap justify-center gap-x-6 gap-y-3'>
-          <Label title='持续记录，保持好奇'>
-            <Icon name='document' class='size-5' slot='icon' />
-          </Label>
-          <Label
-            title='GitHub'
-            as='a'
-            href='https://github.com/zane0454'
-            target='_blank'
-          >
-            <Icon name='github' class='size-5' slot='icon' />
-          </Label>
-        </div>
-      </div>
-
-      <div class='flex flex-wrap justify-center gap-3'>
-        <Button title='开始阅读' href={withBase('/blog')} variant='ahead' />
-        <Button title='浏览文档' href={withBase('/docs')} />
-      </div>
     </section>
-
-    <div id='content' class='animate flex w-full flex-col gap-y-12 md:w-4/5 lg:w-5/6'>
-      <Section title='关于'>
-        <p class='text-muted-foreground leading-relaxed'>
-          这里是 Zane 的个人空间。文章以清晰、诚实和可复用为原则，既有完整教程，也有简短记录。
-          希望每次整理都能让复杂的事情变得更容易理解。
-        </p>
-        <Button title='了解更多' class='w-fit self-end' href={withBase('/about')} variant='ahead' />
-      </Section>
-
-      {
-        posts.length > 0 && (
-          <Section title='最近文章'>
-            <ul class='flex flex-col gap-y-2'>
-              {posts.map((post) => (
-                <li class='flex flex-col gap-x-2 sm:flex-row'>
-                  <PostPreview post={post} />
-                </li>
-              ))}
-            </ul>
-            <Button title='查看全部文章' class='w-fit self-end' href={withBase('/blog')} variant='ahead' />
-          </Section>
-        )
-      }
-
-      <Section title='探索'>
-        <div class='explore-grid grid grid-cols-1 gap-3 sm:grid-cols-3'>
-          <a class='explore-card' href={withBase('/blog')}>
-            <span class='explore-index'>01</span>
-            <h3>文章</h3>
-            <p>学习记录、经验总结与长篇思考。</p>
-          </a>
-          <a class='explore-card' href={withBase('/docs')}>
-            <span class='explore-index'>02</span>
-            <h3>文档</h3>
-            <p>按主题整理的入门资料与使用说明。</p>
-          </a>
-          <a class='explore-card' href={withBase('/projects')}>
-            <span class='explore-index'>03</span>
-            <h3>项目</h3>
-            <p>正在做、做过以及准备继续完善的事情。</p>
-          </a>
-        </div>
-      </Section>
-    </div>
+    {
+      posts.length > 0 && (
+        <section class='collection'>
+          <div class='row-title'>
+            <h2>
+              <SectionMark />
+              最近文章
+            </h2>
+            <a href={withBase('/blog')}>全部文章</a>
+          </div>
+          <ul class='text-list'>
+            {posts.map((post) => (
+              <PostPreview {post} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    <section class='collection'>
+      <div class='row-title'>
+        <h2><SectionMark />入门文档</h2>
+        <a href={withBase('/docs')}>全部文档</a>
+      </div>
+      <DocsContents mode='home' />
+    </section>
   </main>
 </PageLayout>
 
 <style>
-  .hero-card {
+  @font-face {
+    font-family: Newsreader;
+    src: url('../assets/newsreader.woff2') format('woff2');
+    font-style: italic;
+    font-weight: 600;
+    font-display: swap;
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: 1fr 32%;
+    align-items: center;
+    margin-bottom: clamp(3.25rem, 6.4vw, 5.1rem);
+    row-gap: 1rem;
+  }
+  .intro h1 {
+    font: 600 clamp(2rem, 4.5vw, 2.9rem)/1.35 var(--serif);
+    letter-spacing: -0.04em;
+  }
+  .intro em {
     position: relative;
-    padding: 3.5rem 1.5rem 2.75rem;
+    font:
+      italic 600 1.27em/1 Newsreader,
+      Georgia,
+      serif;
+    letter-spacing: -0.055em;
   }
-
-  .hero-card::before {
+  .intro em svg {
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    border: 1px solid hsl(var(--border) / 0.8);
-    border-radius: 2rem;
-    background:
-      radial-gradient(circle at 18% 8%, hsl(var(--primary) / 0.12), transparent 32%),
-      linear-gradient(135deg, hsl(var(--background) / 0.92), hsl(var(--muted) / 0.72));
-    content: '';
+    width: 106%;
+    height: 0.16em;
+    left: -2%;
+    bottom: 0.03em;
   }
-
-  .avatar {
-    border: 1px solid hsl(var(--border));
-    background: hsl(var(--background));
-    box-shadow: 0 12px 34px hsl(var(--foreground) / 0.1);
+  .intro p {
+    color: var(--body);
+    font-size: 1.08rem;
+    line-height: 1.85;
   }
-
-  .eyebrow {
-    color: hsl(var(--muted-foreground));
-    font-size: 0.7rem;
-    letter-spacing: 0.18em;
+  .intro img {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    width: 100%;
+    height: auto;
+    align-self: center;
+    transform: translateY(-5%);
   }
-
-  .explore-card {
-    display: flex;
-    min-height: 11rem;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: 0.45rem;
-    border: 1px solid hsl(var(--border));
-    border-radius: 1.25rem;
-    padding: 1.25rem;
-    background: hsl(var(--muted) / 0.55);
-    transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
-  }
-
-  .explore-card:hover {
-    transform: translateY(-3px);
-    border-color: hsl(var(--primary) / 0.55);
-    box-shadow: 0 14px 32px hsl(var(--foreground) / 0.08);
-  }
-
-  .explore-card h3 {
-    font-size: 1.15rem;
-    font-weight: 500;
-  }
-
-  .explore-card p,
-  .explore-index {
-    color: hsl(var(--muted-foreground));
-  }
-
-  .explore-card p {
-    font-size: 0.9rem;
-    line-height: 1.6;
-  }
-
-  .explore-index {
-    margin-bottom: auto;
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
+  @media (max-width: 40rem) {
+    .intro {
+      grid-template-columns: 1fr 31%;
+      row-gap: 0.85rem;
+    }
+    .intro p {
+      grid-column: 1/-1;
+      font-size: 1rem;
+      text-wrap: pretty;
+    }
+    .intro img {
+      grid-row: 1;
+    }
+    .intro h1 {
+      font-size: clamp(1.35rem, 6.6vw, 2.3rem);
+    }
   }
 </style>

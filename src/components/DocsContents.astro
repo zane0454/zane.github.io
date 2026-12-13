@@ -1,68 +1,124 @@
 ---
-import { type CollectionEntry } from 'astro:content'
-
-import { getBlogCollection } from 'astro-pure/server'
-import { cn } from 'astro-pure/utils'
+import { getCollection } from 'astro:content'
 import { withBase } from '@/lib/paths'
 
-const docsCollection = (await getBlogCollection('docs')) as CollectionEntry<'docs'>[]
-const docsByCategory = docsCollection.reduce(
-  (acc: Record<string, typeof docsCollection>, doc) => {
-    const id = doc.id.split('/')[0]
-    if (!acc[id]) acc[id] = []
-    acc[id].push(doc)
-    return acc
-  },
-  {}
-)
-
-const categories = {
-  start: '开始使用',
-  writing: '内容写作',
-  reference: '资料与附件'
+interface Props {
+  mode: 'home' | 'index' | 'sidebar'
+  current?: string
 }
-
-type Props = {
-  title?: boolean
-  class?: string
+const { mode, current } = Astro.props
+const titles = new Map([
+  ['start', '开始使用'],
+  ['writing', '内容写作'],
+  ['reference', '资料与附件']
+])
+const docs = await getCollection('docs', ({ data }) => import.meta.env.DEV || !data.draft)
+const category = (id: string) => (id.includes('/') ? id.split('/')[0] : '其他文档')
+for (const doc of docs) {
+  const key = category(doc.id)
+  if (!titles.has(key)) titles.set(key, key)
 }
-
-const { title = true, class: className, ...props } = Astro.props
+const groups = [...titles]
+  .map(([id, title]) => ({
+    title,
+    items: docs.filter((doc) => category(doc.id) === id).sort((a, b) => a.data.order - b.data.order)
+  }))
+  .filter((group) => group.items.length)
 ---
 
-<docs-toc class={cn('not-prose', className)} {...props}>
-  {title && <h2 class='font-medium text-foreground'>文档目录</h2>}
-  <ul class='mt-4 grid gap-5 sm:grid-cols-3'>
-    {
-      Object.entries(categories).map(([id, categoryTitle]) => (
-        <li class='rounded-2xl border bg-muted/35 p-5'>
-          <h3 class='text-xs uppercase tracking-widest text-muted-foreground'>{categoryTitle}</h3>
-          <ul class='mt-3 flex flex-col gap-2'>
-            {(docsByCategory[id] || [])
-              .sort((a, b) => a.data.order - b.data.order)
-              .map((doc) => (
-                <li class='docs-item rounded-lg text-foreground/80 transition-colors'>
-                  <a class='block py-1 hover:text-foreground' href={withBase(`/docs/${doc.id}`)}>
-                    {doc.data.title}
-                  </a>
-                </li>
-              ))}
-          </ul>
-        </li>
-      ))
+{
+  mode === 'home' ? (
+    <ul class='text-list'>
+      {groups
+        .flatMap((group) => group.items.map((doc) => ({ doc, label: group.title })))
+        .slice(0, 3)
+        .map(({ doc, label }) => (
+          <li>
+            <a class='doc-link' href={withBase('/docs/' + doc.id)}>
+              {doc.data.title}
+              <span>{label}</span>
+            </a>
+          </li>
+        ))}
+    </ul>
+  ) : (
+    <nav class:list={['doc-groups', mode]} aria-label='文档目录'>
+      {groups.map((group) => (
+        <section>
+          <h2>{group.title}</h2>
+          {group.items.map(({ id, data }) => (
+            <a href={withBase('/docs/' + id)} aria-current={current === id ? 'page' : undefined}>
+              {data.title}
+              {mode === 'index' && <p>{data.description}</p>}
+            </a>
+          ))}
+        </section>
+      ))}
+    </nav>
+  )
+}
+<style>
+  .doc-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.04rem 0;
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+  .doc-link span {
+    color: var(--subtle);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    font-weight: 400;
+  }
+  .doc-groups a {
+    display: block;
+    padding: 0.4rem 0;
+  }
+  .doc-groups h2 {
+    color: var(--subtle);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+  .doc-groups [aria-current] {
+    color: var(--accent);
+  }
+  .sidebar section + section {
+    margin-top: 1.25rem;
+  }
+  .index section {
+    display: grid;
+    grid-template-columns: 24% 1fr;
+    border-top: 1px solid var(--line);
+    padding: 1.35rem 0;
+  }
+  .index h2 {
+    padding-top: 0.68rem;
+  }
+  .index a {
+    grid-column: 2;
+    font: 600 1.3rem/1.55 var(--serif);
+  }
+  .index p {
+    font: 1rem/1.8 var(--sans);
+    color: var(--body);
+    margin-top: 0.4rem;
+  }
+  @media (max-width: 40rem) {
+    .index section {
+      display: block;
     }
-  </ul>
-</docs-toc>
-
-<script>
-  class DocsTOC extends HTMLElement {
-    connectedCallback() {
-      const path = window.location.pathname
-      this.querySelectorAll('a').forEach((link) => {
-        if (link.getAttribute('href') === path) link.parentElement?.classList.add('docs-hl')
-      })
+    .index h2 {
+      padding-top: 0;
+    }
+    .doc-link {
+      font-size: 1rem;
+      padding: 0.92rem 0;
+    }
+    .doc-link span {
+      font-size: 0.8rem;
     }
   }
-
-  if (!customElements.get('docs-toc')) customElements.define('docs-toc', DocsTOC)
-</script>
+</style>

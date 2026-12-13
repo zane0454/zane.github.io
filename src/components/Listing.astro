@@ -1,0 +1,43 @@
+---
+import type { Page } from 'astro'
+import type { CollectionEntry } from 'astro:content'
+import { withBase } from '@/lib/paths'
+
+import { Paginator } from 'astro-pure/components/pages'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import PostPreview from '@/components/PostPreview.astro'
+
+interface Props {
+  page: Page<CollectionEntry<'blog'>>
+  tag?: string
+}
+const { page, tag } = Astro.props
+const title = tag ? '#' + tag : '文章'
+const paginationProps = {
+  ...(page.url.prev && { prevUrl: { text: '上一页', url: withBase(page.url.prev) } }),
+  ...(page.url.next && { nextUrl: { text: '下一页', url: withBase(page.url.next) } })
+}
+---
+
+<PageLayout
+  meta={{
+    title,
+    description: tag ? '带有「' + tag + '」标签的文章' : 'Zane 的随笔、笔记与写作指南。'
+  }}
+>
+  <main>
+    <div class='row-title'>
+      <h1>{title}</h1>
+      <nav class='other-links'>
+        {tag && <a href={withBase('/blog')}>全部文章</a>}
+        <a href={withBase('/tags')}>标签</a>
+        <a href={withBase('/archives')}>归档</a>
+      </nav>
+    </div>
+    <ul class='text-list'>
+      {page.data.map((post) => <PostPreview {post} detailed />)}
+    </ul>
+    {page.data.length === 0 && <p>暂时还没有文章。</p>}
+    {page.lastPage > 1 && <Paginator {...paginationProps} />}
+  </main>
+</PageLayout>

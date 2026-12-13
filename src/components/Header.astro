@@ -1,99 +1,237 @@
 ---
-import { Icon } from 'astro-pure/user'
-import config from 'virtual:config'
 import { withBase } from '@/lib/paths'
+
+import { Icon } from 'astro-pure/user'
+import config from '@/site-config'
+
+const path = Astro.url.pathname.replace(/\/$/, '')
+const links = [{ title: '首页', link: withBase('/') }, ...(config.header.menu ?? [])]
+function current(link: string) {
+  const root = link.replace(/\/$/, '')
+  if (path === root) return 'page'
+  if (root !== withBase('/').slice(0, -1) && path.startsWith(root + '/')) return 'location'
+  if (
+    link === withBase('/blog') &&
+    ['/tags', '/archives'].some((item) => path.startsWith(withBase(item)))
+  )
+    return 'location'
+}
 ---
 
-<header-component class='group sticky top-4 z-50 mb-12 flex items-center justify-between rounded-xl border border-transparent max-md:z-30 max-sm:py-1 sm:rounded-2xl'>
-  <a class='z-30 text-xl font-medium group-[.not-top]:ms-2 sm:group-[.not-top]:ms-3' style='transition:margin-inline 0.3s' href={withBase('/')} aria-label='首页'>
-    {config.title}
+<header class='masthead'>
+  <a href={withBase('/')} class='signature' aria-label='Zane 的个人博客首页'>
+    <svg
+      viewBox='0 0 108 49'
+      width='89'
+      height='42'
+      fill='none'
+      stroke='currentColor'
+      stroke-width='3.5'
+      stroke-linecap='round'
+      stroke-linejoin='round'
+      aria-hidden='true'
+    >
+      <path d='M9 16C3 13 20 9 30 7Q54 2 39 13L5 40Q2 44 9 41C22 36 32 36 43 39'></path>
+      <path
+        d='M51 22C47 14 30 32 35 35C39 38 52 22 53 21C50 28 45 40 57 31L66 21L59 35Q83 8 76 26C66 45 91 29 92 22C93 17 86 20 83 27C79 38 92 36 101 27'
+      ></path>
+      <path d='M25 26L39 23' stroke-width='2.6'></path>
+      <circle cx='102' cy='34' r='2.9' fill='var(--pop)' stroke='none'></circle>
+    </svg>
   </a>
-
-  <div class='flex items-center gap-x-2'>
-    <div id='headerExpandContent' class='end-0 start-0 top-12 grid border border-transparent group-[.not-top]:rounded-xl group-[.expanded]:opacity-100 dark:group-[.expanded.not-top]:bg-muted max-sm:absolute max-sm:opacity-0 max-sm:group-[.not-top]:border-border max-sm:group-[.expanded.not-top]:bg-background max-sm:group-[.not-top]:px-4 max-sm:group-[.not-top]:py-2 sm:grid-rows-1'>
-      <div class='flex flex-col items-center justify-center overflow-hidden sm:flex-row'>
-        {
-          config.header.menu.map((item) => (
-            <a href={item.link} class='w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary sm:w-fit sm:px-3' aria-label={item.title} data-astro-prefetch>
-              {item.title}
-            </a>
-          ))
-        }
-        <div class='flex w-full grow flex-row justify-end gap-x-3 sm:w-fit sm:gap-x-5'>
-          <a class='px-1 py-2 transition-none sm:px-2' href={withBase('/search')} title='搜索'>
-            <span class='sr-only'>搜索</span>
-            <Icon name='search' class='size-5' />
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <div class='z-30 flex gap-x-4 group-[.not-top]:gap-x-2' style='transition:gap 0.3s'>
-      <button id='toggleDarkMode' class='group/dark box-content size-5 rounded-md border p-1.5 transition-colors hover:bg-border sm:group-[.not-top]:rounded-xl'>
-        <span class='sr-only'>切换主题</span>
-        <Icon class='system size-5 group-hover/dark:text-primary' name='computer' />
-        <Icon class='light hidden size-5 group-hover/dark:text-primary' name='sun' />
-        <Icon class='dark hidden size-5 group-hover/dark:text-primary' name='moon' />
-      </button>
-      <button id='toggleMenu' class='rounded-md border p-1.5 transition-colors hover:bg-border sm:hidden sm:group-[.not-top]:rounded-xl'>
-        <span class='sr-only'>菜单</span>
-        <Icon class='size-5' name='menu' />
-      </button>
-    </div>
-  </div>
-</header-component>
-
-<script is:inline>
-  const themeButton = document.getElementById('toggleDarkMode')
-  if (themeButton) themeButton.dataset.theme = localStorage.getItem('theme') || 'system'
-</script>
-<script>
-  import { setTheme, showToast } from 'astro-pure/utils'
-
-  class HeaderComponent extends HTMLElement {
-    connectedCallback() {
-      let previousScrollY = window.scrollY
-      this.classList.toggle('not-top', previousScrollY > 20)
-      window.addEventListener('scroll', () => {
-        this.classList.toggle('not-top', window.scrollY > 20)
-        this.dataset.show = (window.scrollY < 350 || window.scrollY < previousScrollY).toString()
-        previousScrollY = window.scrollY
-      })
-
-      const darkModeButton = this.querySelector('#toggleDarkMode') as HTMLElement
-      darkModeButton.addEventListener('click', () => {
-        const newTheme = setTheme(undefined, true)
-        darkModeButton.dataset.theme = newTheme
-        showToast({ message: `主题已切换为 ${newTheme}` })
-      })
-      this.querySelector('#toggleMenu')?.addEventListener('click', () => this.classList.toggle('expanded'))
+  <nav class='links' aria-label='主导航' id='primary-nav'>
+    {
+      links.map(({ title, link }) => (
+        <a href={link} aria-current={current(link)} data-astro-prefetch>
+          {title}
+        </a>
+      ))
     }
-  }
+  </nav>
+  <div class='tools'>
+    <a
+      class='icon-action'
+      href={withBase('/search')}
+      aria-label='搜索'
+      title='搜索'
+      aria-current={current(withBase('/search'))}
+    >
+      <svg
+        width='21'
+        height='21'
+        viewBox='0 0 24 24'
+        stroke='currentColor'
+        fill='none'
+        stroke-linecap='round'
+        stroke-width='1.85'
+        aria-hidden='true'
+      >
+        <circle cx='10.7' cy='10.7' r='7.4'></circle><path d='m16.3 16.3 5 5'></path>
+      </svg>
+    </a>
+    <button
+      type='button'
+      class='icon-action'
+      id='theme-switch'
+      aria-label='切换深浅色'
+      title='切换深浅色'
+    >
+      <svg
+        class='night'
+        width='21'
+        height='21'
+        viewBox='0 0 24 24'
+        stroke='currentColor'
+        fill='none'
+        stroke-linejoin='round'
+        stroke-width='1.8'
+        aria-hidden='true'
+      >
+        <path d='M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z'></path>
+      </svg>
+      <Icon name='sun' class='day' />
+    </button>
+    <button
+      type='button'
+      id='menu-switch'
+      class='icon-action'
+      aria-controls='primary-nav'
+      aria-expanded='false'
+      aria-label='菜单'
+    >
+      <Icon name='menu' />
+    </button>
+  </div>
+</header>
 
-  if (!customElements.get('header-component')) customElements.define('header-component', HeaderComponent)
+<script>
+  const root = document.documentElement
+  const theme = document.querySelector<HTMLButtonElement>('#theme-switch')!
+  const menu = document.querySelector<HTMLButtonElement>('#menu-switch')!
+  const header = document.querySelector<HTMLElement>('.masthead')!
+  const close = () => menu.setAttribute('aria-expanded', 'false')
+
+  theme.addEventListener('click', () => {
+    const dark = root.classList.toggle('dark')
+    try {
+      localStorage.setItem('theme', dark ? 'dark' : 'light')
+    } catch {}
+  })
+  menu.addEventListener('click', () => {
+    const open = menu.getAttribute('aria-expanded') !== 'true'
+    menu.setAttribute('aria-expanded', String(open))
+    if (open) header.querySelector<HTMLAnchorElement>('.links a')?.focus()
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      close()
+      menu.focus()
+    }
+  })
+  for (const type of ['click', 'focusin']) {
+    document.addEventListener(type, (event) => {
+      if (!header.contains(event.target as Node)) close()
+    })
+  }
+  window.addEventListener('pageshow', close)
+  matchMedia('(max-width: 40rem)').addEventListener('change', close)
 </script>
 
 <style>
-  header-component {
-    transition: padding .3s, transform .3s, margin-inline .3s, border .15s, background-color .15s;
+  .masthead,
+  .links,
+  .tools,
+  .icon-action {
+    display: flex;
+    align-items: center;
   }
-  header-component.not-top {
-    border-color: hsl(var(--border));
-    background-color: hsl(var(--background));
-    padding-inline: .375rem;
-    box-shadow: 0 1px 1px rgba(39, 39, 42, .04), 0 10px 24px rgba(39, 39, 42, .08);
+  .masthead {
+    position: relative;
+    padding: 2.25rem 0 0.75rem;
+    z-index: 5;
   }
-  header-component[data-show='false']:not(.expanded) { transform: translateY(-5rem); }
-  @media (min-width: 800px) { header-component.not-top { margin-inline: 8%; } }
-  :global(.dark) header-component.not-top { background-color: hsl(var(--muted)); }
-
-  @media (max-width: 640px) {
-    #headerExpandContent { grid-template-rows: 0fr; transition: opacity .3s, padding .3s, border-color .15s, grid-template-rows .3s; }
-    .expanded #headerExpandContent { grid-template-rows: 1fr; }
+  .signature {
+    margin-right: auto;
+    margin-left: -3px;
   }
-
-  #toggleDarkMode[data-theme='dark'] .system,
-  #toggleDarkMode[data-theme='light'] .system { display: none; }
-  #toggleDarkMode[data-theme='dark'] .dark,
-  #toggleDarkMode[data-theme='light'] .light { display: block; }
+  .links {
+    gap: clamp(1.45rem, 3vw, 2rem);
+    font-size: 0.95rem;
+  }
+  .links a {
+    position: relative;
+    padding-block: 0.5rem;
+    color: var(--body);
+  }
+  .links [aria-current] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .links [aria-current]::after {
+    content: '';
+    position: absolute;
+    inset: auto -1px 2px;
+    height: 3px;
+    border-radius: 60% 30% 65% 30%;
+    transform: rotate(-3deg);
+    background: var(--pop);
+  }
+  .tools {
+    margin: 0 -0.6rem 0 1.65rem;
+    gap: 0.3rem;
+  }
+  .tools::before {
+    content: '';
+    width: 1px;
+    height: 1rem;
+    background: var(--line);
+    margin-right: 0.65rem;
+  }
+  .icon-action {
+    width: 2.45rem;
+    height: 2.65rem;
+    justify-content: center;
+    color: var(--ink);
+  }
+  .icon-action:hover,
+  .links a:hover,
+  .icon-action[aria-current] {
+    color: var(--accent);
+  }
+  #menu-switch,
+  .icon-action :global(.day),
+  :global(.dark) .night {
+    display: none;
+  }
+  :global(.dark) .icon-action :global(.day) {
+    display: block;
+  }
+  @media (max-width: 40rem) {
+    .masthead {
+      padding-top: 1.15rem;
+    }
+    .tools {
+      gap: 0;
+    }
+    .tools::before {
+      display: none;
+    }
+    #menu-switch {
+      display: flex;
+    }
+    .links {
+      display: none;
+      position: absolute;
+      inset: 100% 0 auto;
+      background: var(--paper);
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.65rem 0.4rem 1rem;
+      border-block: 1px solid var(--line);
+      box-shadow: 0 1.1rem 1rem -0.85rem var(--paper);
+    }
+    .masthead:has([aria-expanded='true']) .links {
+      display: flex;
+    }
+  }
 </style>

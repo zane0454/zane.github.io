@@ -1,19 +1,36 @@
 ---
-import { Button } from 'astro-pure/user'
-import PageLayout from '@/layouts/BaseLayout.astro'
 import { withBase } from '@/lib/paths'
 
-const meta = {
-  description: '没有找到这个页面。',
-  title: '404'
-}
+import PageLayout from '@/layouts/BaseLayout.astro'
 ---
 
-<PageLayout {meta}>
-  <div class='px-4 py-16 text-center sm:px-6 lg:px-8'>
-    <h1 class='block text-7xl font-bold sm:text-9xl'>404</h1>
-    <p class='mt-4 text-lg'>没有找到这个页面。</p>
-    <p class='mt-1 text-muted-foreground'>链接可能已经改变，也可能只是暂时走错了方向。</p>
-    <Button title='返回首页' href={withBase('/')} variant='ahead' class='mt-6' />
-  </div>
+<PageLayout meta={{ title: '404', description: '没有找到这个页面。' }}>
+  <main>
+    <img
+      class='ink-cat'
+      src={withBase('/images/reading-cat.webp')}
+      width='900'
+      height='450'
+      alt=''
+    />
+    <h1 class='page-title'>404 · 找不到这一页</h1>
+    <nav class='other-links'>
+      <a href={withBase('/')}>返回首页</a>
+      <a href={withBase('/search')}>搜索文章和文档</a>
+    </nav>
+  </main>
 </PageLayout>
+<style>
+  main {
+    text-align: center;
+  }
+  img {
+    width: min(100%, 16rem);
+    margin: 0 auto 2rem;
+    height: auto;
+  }
+  nav {
+    justify-content: center;
+    margin-top: 1.6rem;
+  }
+</style>

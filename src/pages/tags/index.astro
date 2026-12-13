@@ -1,48 +1,42 @@
 ---
-import { getBlogCollection, getUniqueTagsWithCount } from 'astro-pure/server'
-import { Button } from 'astro-pure/user'
-import { cn } from 'astro-pure/utils'
-import PageLayout from '@/layouts/BaseLayout.astro'
 import { withBase } from '@/lib/paths'
 
-const allTags = getUniqueTagsWithCount(await getBlogCollection())
-const meta = {
-  description: '按主题浏览文章。',
-  title: '全部标签'
-}
+import { getBlogCollection, getUniqueTagsWithCount } from 'astro-pure/server'
+import PageLayout from '@/layouts/BaseLayout.astro'
+
+const tags = getUniqueTagsWithCount(await getBlogCollection())
 ---
 
-<PageLayout {meta}>
-  <Button title='返回文章' href={withBase('/blog')} variant='back' />
-  <main class='mt-6 lg:mt-10'>
-    <div id='content-header' class='animate'>
-      <h1 class='mb-6 text-3xl font-medium'>标签</h1>
-    </div>
-
-    <div id='content' class='animate'>
+<PageLayout meta={{ title: '标签', description: '按主题浏览文章。' }}>
+  <main>
+    <header class='page-head row-title'>
+      <h1>标签</h1><a href={withBase('/blog')}>全部文章</a>
+    </header>
+    <ul class='text-list'>
       {
-        allTags.length > 0 ? (
-          <ul class='flex flex-wrap gap-4'>
-            {allTags.map(([tag, count]) => (
-              <li>
-                <Button
-                  href={withBase(`/tags/${tag}`)}
-                  variant='pill'
-                  class={cn(
-                    'items-start gap-x-1',
-                    count > 2 ? 'rounded-xl px-3 py-1 text-xl' : count > 1 && 'text-lg'
-                  )}
-                >
-                  {tag}
-                  <span class={count > 2 ? 'text-base' : 'text-xs'}>{count}</span>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>暂时还没有标签。</p>
-        )
+        tags.map(([tag, count]) => (
+          <li>
+            <a href={withBase('/tags/' + tag)}>
+              #{tag}
+              <span>{count} 篇</span>
+            </a>
+          </li>
+        ))
       }
-    </div>
+    </ul>
+    {!tags.length && <p>暂时还没有标签。</p>}
   </main>
 </PageLayout>
+<style>
+  li a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-block: 1rem;
+    font-size: 1.1rem;
+  }
+  li span {
+    color: var(--subtle);
+    font-size: 0.9rem;
+  }
+</style>

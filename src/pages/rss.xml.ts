@@ -27,7 +27,7 @@ const renderContent = async (post: CollectionEntry<'blog'>, site: URL) => {
     return async (tree: Root) => {
       const promises: Promise<void>[] = []
       visit(tree, 'image', (node) => {
-        if (node.url.startsWith('/images')) {
+        if (node.url.startsWith('/')) {
           node.url = new URL(withBase(node.url), site).href
         } else {
           const imagePathPrefix = `/src/content/blog/${post.id}/${node.url.replace('./', '')}`

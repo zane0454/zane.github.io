@@ -95,12 +95,13 @@ export const addCopyButton = (timeout?: number): ShikiTransformer => {
         'button',
         {
           class: 'copy text-muted-foreground p-1 box-content border rounded-lg bg-card',
-          'aria-label': 'Copy code',
+          'aria-label': '复制代码',
           'data-code': this.source,
           onclick: `
-          navigator.clipboard.writeText(this.dataset.code);
-          this.classList.add('copied');
-          setTimeout(() => this.classList.remove('copied'), ${toggleMs})
+          navigator.clipboard.writeText(this.dataset.code).then(() => {
+            this.classList.add('copied');
+            setTimeout(() => this.classList.remove('copied'), ${toggleMs})
+          }).catch(() => { this.title = '请手动选择代码复制' })
         `
         },
         [
@@ -136,14 +137,14 @@ export const addCollapse = (displayLineCount?: number): ShikiTransformer => {
         'button',
         {
           class: 'collapse-toggle bg-card text-muted-foreground rounded-lg m-2',
-          'aria-label': 'Toggle collapse code block',
+          'aria-label': '展开或收起代码',
           onclick: "this.parentElement.classList.toggle('collapsed')"
         },
         [
           h('svg', { class: 'size-5' }, [
             h('use', { href: withBase('/icons/code.svg#mingcute-arrow-down-line') })
           ]),
-          h('span', { class: 'desc' }, ' code')
+          h('span', { class: 'desc' })
         ]
       )
       node.children.push(collapse)

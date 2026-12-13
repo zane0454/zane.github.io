@@ -152,7 +152,7 @@ span.katex-display {
     right: 0.75rem;
     user-select: none;
     & .success::before {
-      content: 'Copied!';
+      content: '已复制';
       position: absolute;
       right: 100%;
       top: 0;
@@ -227,7 +227,7 @@ span.katex-display {
     margin: 0;
     border-top: 1px solid hsl(var(--border) / var(--un-border-opacity, 1));
     & .desc::before {
-      content: 'Collapse';
+      content: '收起代码';
     }
     & svg {
       transition: transform 0.2s ease;
@@ -243,7 +243,7 @@ span.katex-display {
       margin: 0.5rem;
       border: 1px solid hsl(var(--border) / var(--un-border-opacity, 1));
       & .desc::before {
-        content: 'Show all';
+        content: '展开代码';
       }
       & svg {
         transform: rotate(0deg);
@@ -265,6 +265,13 @@ span.katex-display {
       );
     }
   }
+}
+
+@media (hover: none), (max-width: 40rem) {
+  .astro-code .language { display: none; }
+  .astro-code button.copy { opacity: 1; right: .5rem; }
+  .astro-code pre { margin-inline-end: 3rem; }
+  .astro-code pre code .line { padding-inline-end: .5rem; }
 }
 
 /* Scroll bar */

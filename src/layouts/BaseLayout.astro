@@ -1,92 +1,59 @@
 ---
-import { Footer, ThemeProvider } from 'astro-pure/components/basic'
+import { withBase } from '@/lib/paths'
+
 import type { SiteMeta } from 'astro-pure/types'
 import BaseHead from '@/components/BaseHead.astro'
 import Header from '@/components/Header.astro'
 import config from '@/site-config'
 
-// Import the global.css file here so that it is included on
-// all pages through the use of the <BaseLayout /> component.
 import '@/assets/styles/global.css'
 import '@/assets/styles/app.css'
 
 interface Props {
   meta: SiteMeta
-  highlightColor?: string
 }
-
-const {
-  meta: { articleDate, description = config.description, ogImage, title },
-  highlightColor,
-  ...props
-} = Astro.props
+const { meta } = Astro.props
 ---
 
 <html lang={config.locale.lang}>
   <head>
-    <BaseHead {articleDate} {description} {ogImage} {title} />
-    <ThemeProvider />
+    <BaseHead {...meta} description={meta.description ?? config.description} />
+    <script is:inline>
+      ;(() => {
+        const system = matchMedia('(prefers-color-scheme: dark)')
+        const sync = () => {
+          let theme
+          try {
+            theme = localStorage.getItem('theme')
+          } catch {}
+          const dark = theme === 'dark' || (theme !== 'light' && system.matches)
+          document.documentElement.classList.toggle('dark', dark)
+        }
+        sync()
+        system.addEventListener('change', sync)
+        window.addEventListener('storage', sync)
+        window.addEventListener('pageshow', sync)
+      })()
+    </script>
   </head>
-
-  <body class='flex justify-center bg-background text-foreground' {...props}>
-    {
-      highlightColor && (
-        <div
-          id='highlight-gradient'
-          class='pointer-events-none absolute start-0 top-0 z-0 h-screen w-full opacity-25'
-          style={`background-image:linear-gradient(${highlightColor},transparent)`}
-        />
-      )
-    }
-    <div
-      id='main-container'
-      class='w-full max-w-[70rem] min-h-[100dvh] flex flex-col justify-between'
-    >
+  <body>
+    <a class='skip' href='#main'>跳到正文</a>
+    <div class='shell'>
       <Header />
-      <div class='flex-1 w-full'>
-        <slot />
-      </div>
-      <Footer />
+      <div id='main' tabindex='-1'><slot /></div>
+      <footer class='colophon'>
+        <span>© {new Date().getFullYear()} {config.author}</span>
+        <nav aria-label='页脚'>
+          <a href={withBase('/archives')}>归档</a>
+          <a href={withBase('/tags')}>标签</a>
+          <a href={withBase('/rss.xml')}>RSS</a>
+          {
+            config.footer.credits && (
+              <a href='https://github.com/cworld1/astro-theme-pure'>Astro Pure</a>
+            )
+          }
+        </nav>
+      </footer>
     </div>
-
-    {/* Set highlight color */}
-    <style define:vars={{ highlightColor }}>
-      :global(.highlight) {
-        --highlight-fg: color-mix(
-          in srgb,
-          var(--highlightColor) 40%,
-          hsl(var(--foreground)/var(--un-text-opacity, 1))
-        );
-        color: var(--highlight-fg, hsl(var(--primary) / var(--un-text-opacity))) !important;
-      }
-      :global(.highlight-bg) {
-        background-color: var(
-          --highlightColor,
-          hsl(var(--primary) / var(--un-text-opacity))
-        ) !important;
-      }
-
-      /* Extend safe area for some special screens
-       * https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/env
-       * https://webkit.org/blog/7929/designing-websites-for-iphone-x/
-       */
-      #main-container {
-        padding-top: env(safe-area-inset-top);
-        padding-left: calc(1rem + env(safe-area-inset-left));
-        padding-right: calc(1rem + env(safe-area-inset-right));
-      }
-      @media (min-width: 640px) {
-        #main-container {
-          padding-left: calc(1.75rem + env(safe-area-inset-left));
-          padding-right: calc(1.75rem + env(safe-area-inset-right));
-        }
-      }
-      @media (min-width: 1024px) {
-        #main-container {
-          padding-left: calc(2.5rem + env(safe-area-inset-left));
-          padding-right: calc(2.5rem + env(safe-area-inset-right));
-        }
-      }
-    </style>
   </body>
 </html>

@@ -1,156 +1,254 @@
 ---
-import { BackToTop } from 'astro-pure/components/pages'
-import type { SiteMeta } from 'astro-pure/types'
-import { Button, Icon } from 'astro-pure/user'
-import { cn } from 'astro-pure/utils'
-import PageLayout from '@/layouts/BaseLayout.astro'
-import { integ } from '@/site-config'
+import type { MarkdownHeading } from 'astro'
 import { withBase } from '@/lib/paths'
+
+import type { SiteMeta } from 'astro-pure/types'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import DocsContents from '@/components/DocsContents.astro'
+import { integ } from '@/site-config'
 
 interface Props {
   meta: SiteMeta
-  highlightColor?: string
-  back?: string
+  headings?: MarkdownHeading[]
+  section?: 'blog' | 'docs'
+  docId?: string
 }
-
-const { meta, highlightColor, back = withBase('/'), ...props } = Astro.props
+const { meta, section, headings = [], docId } = Astro.props
+const sections = headings.filter(({ depth }) => depth === 2 || depth === 3)
+const showContents = sections.length > 0 || docId
 ---
 
-<PageLayout {meta} {highlightColor} {...props}>
-  <Button title='Back' href={back} variant='back' />
-  <main class='mt-6 items-start gap-x-10 md:flex'>
-    {/* Sidebar */}
-    <aside
-      class='animate top-20 min-w-48 basis-60 overflow-y-scroll max-md:hidden z-40 fixed md:sticky md:order-2 lg:shrink-0 max-md:border max-md:px-4 max-md:py-3 max-md:bg-muted max-md:rounded-xl'
-      style='height:calc(100vh - 7rem);'
-      id='sidebar'
-    >
-      <slot name='sidebar' />
-    </aside>
-    <div
-      id='sidebar-shade'
-      class='fixed top-0 start-0 w-full h-full'
-      style='display:none;background-color:#00000091;z-index:31'
-    >
-    </div>
-
-    <article class='min-w-0 grow'>
-      {/* Content header */}
-      <div id='content-header' class='animate'>
-        <slot name='header' />
-      </div>
-
-      {/* Content */}
-      <div
-        id='content'
-        class={cn(
-          'max-w-none animate mt-8 md:min-w-[45ch] overflow-x-hidden',
-          integ.typography.class
-        )}
-      >
-        <slot />
-      </div>
+<PageLayout {meta}>
+  <main class='reader'>
+    {
+      section && (
+        <a class='meta-link' href={withBase('/' + section)}>
+          {section === 'blog' ? '全部文章' : '全部文档'}
+        </a>
+      )
+    }
+    {
+      showContents && (
+        <aside class='rail'>
+          <details class='contents'>
+            <summary>目录</summary>
+            {sections.length > 0 && (
+              <nav aria-label='本页目录'>
+                <h2>本页目录</h2>
+                {sections.map(({ depth, slug, text }) => (
+                  <a href={'#' + slug} class:list={{ indent: depth === 3 }}>
+                    {text}
+                  </a>
+                ))}
+              </nav>
+            )}
+            {docId && <DocsContents mode='sidebar' current={docId} />}
+          </details>
+        </aside>
+      )
+    }
+    <article data-pagefind-body={section ? '' : undefined}>
+      <header><slot name='header' /></header>
+      <div class={integ.typography.class} id='content'><slot /></div>
     </article>
+    <slot name='bottom' />
   </main>
-
-  <div class='bottom mt-6 items-start gap-x-10 md:flex'>
-    {/* Bottom */}
-    <div class='flex-1 text-muted-foreground md:min-w-[50ch]'>
-      <slot name='bottom' />
-    </div>
-    <div class='min-w-48 basis-60'>
-      <slot name='bottom-sidebar' />
-    </div>
-  </div>
-
-  <BackToTop header='content-header' content='content'>
-    <button
-      slot='other-icons'
-      aria-label='Toggle sidebar'
-      class='size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 md:hidden sm:size-12'
-      id='sidebar-btn'
-    >
-      <Icon name='list' />
-    </button>
-  </BackToTop>
 </PageLayout>
 
 <script>
-  // Toggle sidebar visibility on button click
-  const sidebarButton = document.getElementById('sidebar-btn')
-  const sidebar = document.getElementById('sidebar')
-  const sidebarShade = document.getElementById('sidebar-shade') as HTMLElement
-
-  if (sidebarShade) {
-    sidebarShade.addEventListener('click', () => {
-      toggleSidebar()
-    })
-  }
-
-  function toggleSidebar() {
-    if (sidebar && sidebar.classList.contains('show')) {
-      sidebar.classList.remove('show')
-      sidebarShade.style.display = 'none'
-    } else if (sidebar) {
-      sidebar.classList.add('show')
-      sidebarShade.style.display = 'block'
+  const contents = document.querySelector<HTMLDetailsElement>('.contents')
+  if (contents) {
+    const desktop = matchMedia('(min-width: 76rem)')
+    const resize = () => {
+      contents.open = desktop.matches
     }
+    resize()
+    desktop.addEventListener('change', resize)
+    contents.addEventListener('click', (e) => {
+      if (!desktop.matches && (e.target as Element).closest('a')) contents.open = false
+    })
+    contents.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !desktop.matches) {
+        contents.open = false
+        contents.querySelector('summary')?.focus()
+      }
+    })
+    const links = Array.from(contents.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'))
+    const targets = links.map((link) =>
+      document.getElementById(decodeURIComponent(link.hash.slice(1)))
+    )
+    let active = -1
+    function syncHeading() {
+      if (!links.length) return
+      let index = 0
+      targets.forEach((el, i) => {
+        if (el && el.getBoundingClientRect().top <= 135) index = i
+      })
+      if (
+        window.scrollY &&
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      )
+        index = links.length - 1
+      if (active === index) return
+      links[active]?.removeAttribute('aria-current')
+      links[index].setAttribute('aria-current', 'location')
+      active = index
+    }
+    syncHeading()
+    window.addEventListener('scroll', syncHeading, { passive: true })
   }
-
-  sidebarButton?.addEventListener('click', () => {
-    toggleSidebar()
-  })
 </script>
 <style>
-  @media (min-width: 769px) {
-    #sidebar-shade {
-      display: none !important;
-    }
+  .reader {
+    max-width: 43rem;
+    margin: auto;
+    display: flow-root;
+    position: relative;
   }
-  @media (max-width: 769px) {
-    aside.show {
-      display: block !important;
-      opacity: 1;
+  article {
+    margin-top: 1.5rem;
+    overflow-wrap: anywhere;
+  }
+  article:first-child {
+    margin: 0;
+  }
+  article header {
+    margin-bottom: 2.25rem;
+  }
+  .rail {
+    color: var(--subtle);
+    font-size: 0.91rem;
+  }
+  summary {
+    cursor: pointer;
+    padding: 0.4rem 0;
+  }
+  summary::marker {
+    color: var(--pop);
+  }
+  .contents[open] {
+    padding: 0 0 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .contents nav {
+    margin-top: 1rem;
+  }
+  .contents nav h2 {
+    font-weight: 500;
+    margin-bottom: 0.35rem;
+  }
+  .contents nav a {
+    display: block;
+    padding: 0.35rem 0;
+  }
+  .contents nav .indent {
+    padding-left: 1rem;
+  }
+  .contents nav [aria-current] {
+    color: var(--accent);
+  }
+  .contents nav + :global(nav) {
+    border-top: 1px solid var(--line);
+    margin-top: 1.4rem;
+    padding-top: 1.4rem;
+  }
+  @media (width < 76rem) {
+    .reader > .meta-link {
+      display: inline-block;
+      padding: 0.4rem 0;
     }
-
-    @keyframes fade-in-side {
-      0% {
-        transform: translateX(50%);
-        opacity: 0;
-      }
-      100% {
-        transform: translateX(0);
-        opacity: 1;
-      }
-    }
-    @keyframes fade-in {
-      0% {
-        opacity: 0;
-      }
-      100% {
-        opacity: 1;
-      }
-    }
-    aside {
-      animation: 300ms fade-in-side !important;
-      animation-fill-mode: forwards;
+    .reader > .meta-link + .rail summary {
+      position: absolute;
+      top: 0;
       right: 0;
-      top: 0 !important;
-      height: 100vh !important;
-      min-width: 40vw !important;
-      max-width: 75vw !important;
-      border-top-right-radius: 0 !important;
-      border-bottom-right-radius: 0 !important;
-      padding-top: 1.5rem !important;
-      padding-bottom: 1.5rem !important;
-    }
-    #sidebar-shade {
-      animation: 300ms fade-in;
     }
   }
-  @media (max-width: 640px) {
-    aside {
-      min-width: 55vw !important;
+  @media (min-width: 76rem) {
+    .rail {
+      position: sticky;
+      float: right;
+      top: 3rem;
+      width: 11.25rem;
+      margin-right: -15rem;
+      margin-top: 0;
+    }
+    .contents[open] {
+      overflow: auto;
+      max-height: calc(100dvh - 6rem);
+      border: none;
+    }
+    .contents[open] summary {
+      display: none;
+    }
+    .contents nav {
+      margin-top: 0;
+    }
+  }
+  #content {
+    max-width: none;
+    font-size: 1.1rem;
+    color: var(--body);
+    line-height: 2;
+  }
+  #content :global(h2),
+  #content :global(h3) {
+    color: var(--ink);
+    font-family: var(--serif);
+    font-weight: 650;
+    line-height: 1.5;
+  }
+  #content :global(h2) {
+    font-size: 1.42em;
+    margin: 2em 0 0.8em;
+  }
+  #content :global(p) {
+    margin: 1.1em 0;
+  }
+  #content :global(a:not(.anchor)) {
+    text-decoration: underline;
+    text-decoration-color: var(--pop);
+    text-underline-offset: 0.25em;
+  }
+  #content :global(a:hover) {
+    color: var(--accent);
+  }
+  #content :global(blockquote) {
+    background: none;
+    border: 0;
+    border-left: 2px solid var(--pop);
+    border-radius: 0;
+    padding-inline: 1.25rem;
+    box-shadow: none;
+  }
+  #content :global(blockquote::after) {
+    display: none;
+  }
+  #content :global(pre) {
+    font: 0.91rem/1.85 var(--mono);
+    overflow-x: auto;
+  }
+  #content :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+  #content :global(img[src$='reading-cat.webp']) {
+    width: 19rem;
+    mix-blend-mode: multiply;
+  }
+  :global(.dark) #content :global(img[src$='reading-cat.webp']) {
+    mix-blend-mode: screen;
+    filter: invert(1) hue-rotate(180deg);
+  }
+  @media (max-width: 40rem) {
+    #content {
+      font-size: 1.03rem;
+    }
+    article header {
+      margin-bottom: 1.75rem;
+    }
+    #content :global(h2) {
+      margin-top: 1.65em;
+      font-size: 1.3em;
     }
   }
 </style>

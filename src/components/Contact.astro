@@ -1,0 +1,15 @@
+---
+import { Icon } from 'astro-pure/user'
+import config from '@/site-config'
+---
+
+<div class='contact'>
+  {
+    config.footer.social?.map(({ icon, href, label }) => (
+      <a href={href}>
+        <Icon name={icon} />
+        {label}
+      </a>
+    ))
+  }
+</div>
