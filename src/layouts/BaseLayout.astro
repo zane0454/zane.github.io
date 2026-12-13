@@ -45,7 +45,7 @@ const { meta } = Astro.props
           if (document.hidden || document.prerendering) return
           document.removeEventListener('visibilitychange', show)
           document.removeEventListener('prerenderingchange', show)
-          if (location.hash || !motion.matches) return
+          if (location.hash || !motion.matches || window.scrollY > 0) return
           root.setAttribute('data-enter', '')
           const finish = () => root.removeAttribute('data-enter')
           window.addEventListener('pagehide', finish, { once: true })
@@ -78,5 +78,10 @@ const { meta } = Astro.props
         </nav>
       </footer>
     </div>
+    <script>
+      import { watchReading } from '@/lib/reading-motion'
+
+      watchReading()
+    </script>
   </body>
 </html>

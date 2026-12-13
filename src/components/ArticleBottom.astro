@@ -12,7 +12,7 @@ const newer = collections[index - 1]
 const older = collections[index + 1]
 ---
 
-<nav aria-label='相邻文章'>
+<nav aria-label='相邻文章' data-rise>
   {
     newer && (
       <a href={withBase('/blog/' + newer.id)}>
