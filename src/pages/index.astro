@@ -14,12 +14,18 @@ const posts = sortMDByDate(await getBlogCollection()).slice(0, 5)
 
 <PageLayout meta={{ title: '首页' }}>
   <main>
-    <section class='intro'>
+    <section class='intro' data-flow>
       <h1>
         你好，我是 <em
-          >{config.author}<svg viewBox='0 0 120 11' preserveAspectRatio='none' aria-hidden='true'>
+          >{config.author}<svg
+            class='ink-stroke'
+            viewBox='0 0 120 11'
+            preserveAspectRatio='none'
+            aria-hidden='true'
+          >
             <path fill='var(--pop)' d='M1 8Q40 -2 99 2Q118 3 119 5Q65 3 6 11Q0 11 1 8Z'></path>
-          </svg></em>
+          </svg></em
+        >
       </h1>
       <p>写学习笔记，也记生活里的小事。</p>
       <Contact />
@@ -34,15 +40,15 @@ const posts = sortMDByDate(await getBlogCollection()).slice(0, 5)
     </section>
     {
       posts.length > 0 && (
-        <section class='collection'>
-          <div class='row-title'>
+        <section class='collection' style='--start: 270ms'>
+          <div class='row-title' data-rise>
             <h2>
               <SectionMark />
               最近文章
             </h2>
             <a href={withBase('/blog')}>全部文章</a>
           </div>
-          <ul class='text-list'>
+          <ul class='text-list' data-flow>
             {posts.map((post) => (
               <PostPreview {post} />
             ))}
@@ -50,8 +56,11 @@ const posts = sortMDByDate(await getBlogCollection()).slice(0, 5)
         </section>
       )
     }
-    <section class='collection'>
-      <div class='row-title'>
+    <section
+      class='collection'
+      style={`--start: ${posts.length ? 360 + posts.length * 60 : 270}ms`}
+    >
+      <div class='row-title' data-rise>
         <h2><SectionMark />入门文档</h2>
         <a href={withBase('/docs')}>全部文档</a>
       </div>

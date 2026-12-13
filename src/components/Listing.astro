@@ -26,7 +26,7 @@ const paginationProps = {
   }}
 >
   <main>
-    <div class='row-title'>
+    <div class='row-title' data-rise>
       <h1>{title}</h1>
       <nav class='other-links'>
         {tag && <a href={withBase('/blog')}>全部文章</a>}
@@ -34,7 +34,7 @@ const paginationProps = {
         <a href={withBase('/archives')}>归档</a>
       </nav>
     </div>
-    <ul class='text-list'>
+    <ul class='text-list' data-flow>
       {page.data.map((post) => <PostPreview {post} detailed />)}
     </ul>
     {page.data.length === 0 && <p>暂时还没有文章。</p>}

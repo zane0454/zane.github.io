@@ -42,6 +42,7 @@ html {
   background: var(--paper);
   color: var(--ink);
   scroll-padding-top: 2rem;
+  scrollbar-gutter: stable;
 }
 body {
   font: 1rem/1.7 var(--sans);
@@ -189,6 +190,14 @@ button:hover {
 .text-list > li + li {
   border-top: 1px solid var(--line);
 }
+@media (hover: hover) and (pointer: fine) {
+  .text-list a > span:first-child {
+    transition: translate 220ms ease-out;
+  }
+  .text-list a:hover > span:first-child {
+    translate: 4px 0;
+  }
+}
 .date {
   white-space: nowrap;
   color: var(--subtle);
@@ -234,8 +243,5 @@ button:hover {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
-  }
-  .animate {
-    opacity: 1;
   }
 }

@@ -28,21 +28,25 @@ const groups = [...titles]
 
 {
   mode === 'home' ? (
-    <ul class='text-list'>
+    <ul class='text-list' data-flow>
       {groups
         .flatMap((group) => group.items.map((doc) => ({ doc, label: group.title })))
         .slice(0, 3)
         .map(({ doc, label }) => (
           <li>
-            <a class='doc-link' href={withBase('/docs/' + doc.id)}>
-              {doc.data.title}
-              <span>{label}</span>
+            <a class='doc-link' href={withBase('/docs/' + doc.id)} data-astro-prefetch='hover'>
+              <span>{doc.data.title}</span>
+              <span class='category'>{label}</span>
             </a>
           </li>
         ))}
     </ul>
   ) : (
-    <nav class:list={['doc-groups', mode]} aria-label='文档目录'>
+    <nav
+      class:list={['doc-groups', mode]}
+      aria-label='文档目录'
+      data-flow={mode === 'index' ? '' : undefined}
+    >
       {groups.map((group) => (
         <section>
           <h2>{group.title}</h2>
@@ -67,7 +71,7 @@ const groups = [...titles]
     font-size: 1.1rem;
     font-weight: 500;
   }
-  .doc-link span {
+  .doc-link .category {
     color: var(--subtle);
     font-size: 0.875rem;
     white-space: nowrap;
@@ -117,7 +121,7 @@ const groups = [...titles]
       font-size: 1rem;
       padding: 0.92rem 0;
     }
-    .doc-link span {
+    .doc-link .category {
       font-size: 0.8rem;
     }
   }

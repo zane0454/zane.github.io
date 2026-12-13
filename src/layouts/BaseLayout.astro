@@ -8,6 +8,7 @@ import config from '@/site-config'
 
 import '@/assets/styles/global.css'
 import '@/assets/styles/app.css'
+import '@/assets/styles/motion.css'
 
 interface Props {
   meta: SiteMeta
@@ -33,6 +34,28 @@ const { meta } = Astro.props
         system.addEventListener('change', sync)
         window.addEventListener('storage', sync)
         window.addEventListener('pageshow', sync)
+
+        // A prefetched page can run scripts before the reader opens it.
+        const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+        const arrival = performance.getEntriesByType('navigation')[0]
+        if (!motion.matches || location.hash || arrival?.type === 'back_forward') return
+
+        const root = document.documentElement
+        const show = () => {
+          if (document.hidden || document.prerendering) return
+          document.removeEventListener('visibilitychange', show)
+          document.removeEventListener('prerenderingchange', show)
+          if (location.hash || !motion.matches) return
+          root.setAttribute('data-enter', '')
+          const finish = () => root.removeAttribute('data-enter')
+          window.addEventListener('pagehide', finish, { once: true })
+          window.addEventListener('hashchange', finish, { once: true })
+          document.addEventListener('focusin', finish, { once: true })
+          motion.addEventListener('change', finish, { once: true })
+        }
+        document.addEventListener('visibilitychange', show)
+        document.addEventListener('prerenderingchange', show)
+        show()
       })()
     </script>
   </head>
@@ -41,7 +64,7 @@ const { meta } = Astro.props
     <div class='shell'>
       <Header />
       <div id='main' tabindex='-1'><slot /></div>
-      <footer class='colophon'>
+      <footer class='colophon' data-rise>
         <span>© {new Date().getFullYear()} {config.author}</span>
         <nav aria-label='页脚'>
           <a href={withBase('/archives')}>归档</a>

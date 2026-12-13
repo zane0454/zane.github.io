@@ -12,7 +12,7 @@ function current(link: string) {
   if (root !== withBase('/').slice(0, -1) && path.startsWith(root + '/')) return 'location'
   if (
     link === withBase('/blog') &&
-    ['/tags', '/archives'].some((item) => path.startsWith(withBase(item)))
+    ['/tags', '/archives'].some((item) => (path + '/').startsWith(withBase(item)))
   )
     return 'location'
 }
@@ -42,7 +42,7 @@ function current(link: string) {
   <nav class='links' aria-label='主导航' id='primary-nav'>
     {
       links.map(({ title, link }) => (
-        <a href={link} aria-current={current(link)} data-astro-prefetch>
+        <a href={link} aria-current={current(link)} data-astro-prefetch='hover'>
           {title}
         </a>
       ))
@@ -167,14 +167,19 @@ function current(link: string) {
     color: var(--ink);
     font-weight: 600;
   }
-  .links [aria-current]::after {
+  .links a::after {
     content: '';
     position: absolute;
     inset: auto -1px 2px;
     height: 3px;
     border-radius: 60% 30% 65% 30%;
-    transform: rotate(-3deg);
+    transform: rotate(-3deg) scaleX(0);
+    transform-origin: left;
+    transition: transform 240ms cubic-bezier(0.22, 0.68, 0.35, 1);
     background: var(--pop);
+  }
+  .links :is([aria-current], a:hover, a:focus-visible)::after {
+    transform: rotate(-3deg) scaleX(1);
   }
   .tools {
     margin: 0 -0.6rem 0 1.65rem;

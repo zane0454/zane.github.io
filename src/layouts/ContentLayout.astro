@@ -48,8 +48,8 @@ const showContents = sections.length > 0 || docId
       )
     }
     <article data-pagefind-body={section ? '' : undefined}>
-      <header><slot name='header' /></header>
-      <div class={integ.typography.class} id='content'><slot /></div>
+      <header data-flow><slot name='header' /></header>
+      <div class={integ.typography.class} id='content' data-flow><slot /></div>
     </article>
     <slot name='bottom' />
   </main>

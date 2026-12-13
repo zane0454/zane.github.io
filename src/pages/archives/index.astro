@@ -10,14 +10,14 @@ const groups = groupCollectionsByYear(sortMDByDate(await getBlogCollection()))
 
 <PageLayout meta={{ title: '归档', description: '按年份查看全部文章。' }}>
   <main>
-    <header class='page-head row-title'>
+    <header class='page-head row-title' data-rise>
       <h1>归档</h1><a href={withBase('/blog')}>全部文章</a>
     </header>
     {
-      groups.map(([year, posts]) => (
-        <section class='collection'>
-          <h2 class='group-name'>{year}</h2>
-          <ul class='text-list'>
+      groups.map(([year, posts], i) => (
+        <section class='collection' style={`--start: ${90 + i * 240}ms`}>
+          <h2 class='group-name' data-rise>{year}</h2>
+          <ul class='text-list' data-flow>
             {posts.map((post) => (
               <PostPreview {post} />
             ))}

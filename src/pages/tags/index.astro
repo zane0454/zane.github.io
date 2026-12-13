@@ -9,10 +9,10 @@ const tags = getUniqueTagsWithCount(await getBlogCollection())
 
 <PageLayout meta={{ title: '标签', description: '按主题浏览文章。' }}>
   <main>
-    <header class='page-head row-title'>
+    <header class='page-head row-title' data-rise>
       <h1>标签</h1><a href={withBase('/blog')}>全部文章</a>
     </header>
-    <ul class='text-list'>
+    <ul class='text-list' data-flow>
       {
         tags.map(([tag, count]) => (
           <li>
